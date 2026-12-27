@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c8f95">
+<meta name="robots" content="noindex">
+<title>Aqua Genesis</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#0f6671;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;outline:0;touch-action:none}
+#giris{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:32px;text-align:center;color:#eefbf6;font:500 17px/1.45 system-ui,sans-serif;background:linear-gradient(#1c8f95,#0f6671 45%,#093f4b);transition:opacity .35s}
+#giris img{width:112px;height:112px;border-radius:28px}
+#cizgi{width:180px;height:6px;border-radius:3px;background:#0a3942;overflow:hidden}
+#cizgi i{display:block;height:100%;width:40%;border-radius:3px;background:#ffd166;animation:git 1.3s cubic-bezier(.77,0,.175,1) infinite alternate}
+@keyframes git{to{transform:translateX(150%)}}
+@media (prefers-reduced-motion:reduce){#cizgi i{animation:none;width:100%}}
+#surum{font-size:13px;color:#a9d3d0}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 22px;border:0;border-radius:16px;background:#ff8a66;color:#33100a}
+</style>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="giris"><img src="ikon-192.png" alt=""><div id="yazi" role="status">Açılıyor</div><div id="cizgi"><i></i></div><div id="surum">Sürüm 1</div></div>
+<script>
+const AYAR={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":74740,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},yaz=t=>document.getElementById('yazi').textContent=t,bekle=ms=>new Promise(r=>setTimeout(r,ms));
+// yeni sürüm tamamen inip devreye girene kadar bekle
+const devrede=w=>new Promise((ok,no)=>{const b=()=>w.state==='activated'?ok(true):w.state==='redundant'&&no(new Error('yarıda kaldı'));w.addEventListener('statechange',b);b()});
+async function guncelle(){
+  if(!('serviceWorker'in navigator))return;
+  const ilk=!navigator.serviceWorker.controller;
+  // önceki denetim cevapsız kaldıysa register() onu bekler, bu yüzden kayıtlıysa yalnızca kaydı oku
+  const kayit=!ilk&&await navigator.serviceWorker.getRegistration()||await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+  if(ilk){const w=kayit.installing||kayit.waiting||kayit.active;if(w&&w.state!=='activated'){yaz('İlk açılış, oyun iniyor (10 MB)');await devrede(w)}return}
+  if(!kayit.waiting&&!kayit.installing)await Promise.race([kayit.update().catch(()=>{}),bekle(4000)]);
+  const yeni=kayit.waiting||kayit.installing;if(!yeni)return;
+  yaz('Güncelleniyor');
+  const hazir=yeni.state==='installed'?true:await Promise.race([new Promise(r=>yeni.addEventListener('statechange',()=>r(yeni.state==='installed'))),bekle(15000)]);
+  if(!hazir)return; // yavaş internet: eldeki sürümle aç, yenisi bir sonraki açılışta gelir
+  const son=devrede(yeni);yeni.postMessage('gec');await son;location.reload();await new Promise(()=>{});
+}
+// motor sıkıştırılmış saklanır, açılırken çözülür
+const asil=window.fetch.bind(window);
+window.fetch=async(q,o)=>{const u=typeof q==='string'?q:q.url;if(!u.endsWith('index.wasm'))return asil(q,o);
+  const r=await asil('motor.bin');if(!r.ok)return r;return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})};
+function hata(e){console.error(e);document.getElementById('cizgi').remove();yaz('Oyun açılamadı. İnternetini kontrol edip yeniden dene.');const b=document.createElement('button');b.textContent='Yeniden dene';b.onclick=()=>location.reload();document.getElementById('giris').append(b)}
+</script>
+<script src="index.js"></script>
+<script>
+(async()=>{try{await guncelle()}catch(e){console.warn('güncelleme denetlenemedi',e)}
+  try{yaz('Açılıyor');navigator.storage?.persist?.();const eksik=Engine.getMissingFeatures({threads:false});if(eksik.length)throw new Error(eksik.join(', '));
+    await new Engine(AYAR).startGame({});const g=document.getElementById('giris');g.style.opacity=0;setTimeout(()=>g.remove(),350);window.hazir=1}catch(e){hata(e)}})();
+</script>
+</body>
+</html>
+
