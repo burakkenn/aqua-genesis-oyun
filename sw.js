@@ -1,5 +1,5 @@
 // Her sürüm kendi kutusunda durur. Yeni sürümde yalnızca içeriği değişen dosyalar iner.
-const SURUM='3',DOSYA={"ikon-192.png": "71390f75076eb959", "ikon-512.png": "9d1fd2699b824fa2", "index.audio.position.worklet.js": "be33985bc7160d6b", "index.audio.worklet.js": "5b476a9c9ce642c0", "index.html": "f2ae7c702c0eb146", "index.js": "ffc3898b59fba6f5", "index.pck": "2d8d6f9d126c4b5b", "manifest.json": "8525723ba779bd64", "motor.bin": "e8d69ef9d82bf429"},KUTU='aqua-genesis-'+SURUM;
+const SURUM='4',DOSYA={"ikon-192.png": "71390f75076eb959", "ikon-512.png": "9d1fd2699b824fa2", "index.audio.position.worklet.js": "be33985bc7160d6b", "index.audio.worklet.js": "5b476a9c9ce642c0", "index.html": "259fb645f3f0cab8", "index.js": "ffc3898b59fba6f5", "index.pck": "b11937c2743d6cb4", "manifest.json": "8525723ba779bd64", "motor.bin": "e8d69ef9d82bf429"},KUTU='aqua-genesis-'+SURUM;
 const ad=u=>{const y=new URL(u,registration.scope);y.search='';y.hash='';const p=y.href.slice(registration.scope.length);return p===''?'index.html':p};
 const anahtar=p=>registration.scope+p+'?h='+DOSYA[p];
 addEventListener('install',e=>e.waitUntil((async()=>{const k=await caches.open(KUTU);
