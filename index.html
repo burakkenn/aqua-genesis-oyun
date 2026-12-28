@@ -24,9 +24,9 @@ button{font:inherit;font-weight:600;min-height:48px;padding:0 22px;border:0;bord
 </head>
 <body>
 <canvas id="canvas"></canvas>
-<div id="giris"><img src="ikon-192.png" alt=""><div id="yazi" role="status">Açılıyor</div><div id="cizgi"><i></i></div><div id="surum">Sürüm 5</div></div>
+<div id="giris"><img src="ikon-192.png" alt=""><div id="yazi" role="status">Açılıyor</div><div id="cizgi"><i></i></div><div id="surum">Sürüm 6</div></div>
 <script>
-const AYAR={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":267248,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},yaz=t=>document.getElementById('yazi').textContent=t,bekle=ms=>new Promise(r=>setTimeout(r,ms));
+const AYAR={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":267376,"index.wasm":37902138},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4},yaz=t=>document.getElementById('yazi').textContent=t,bekle=ms=>new Promise(r=>setTimeout(r,ms));
 // yeni sürüm tamamen inip devreye girene kadar bekle
 const devrede=w=>new Promise((ok,no)=>{const b=()=>w.state==='activated'?ok(true):w.state==='redundant'&&no(new Error('yarıda kaldı'));w.addEventListener('statechange',b);b()});
 async function guncelle(){
